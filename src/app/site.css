@@ -94,6 +94,7 @@ a { color: var(--color-gold-light); }
 .compare th { color: var(--color-gold-light); font-weight: 500; white-space: nowrap; }
 .compare td { color: var(--color-mute-dark); }
 .compare td.hl { color: var(--color-ecru-text); }
+@media (max-width: 720px) { .compare { font-size: 0.8rem; table-layout: fixed; } .compare tr > :first-child { width: 24%; } .compare th, .compare td { padding: 0.65rem 0.5rem; overflow-wrap: anywhere; } .compare th { white-space: normal; } }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1.1rem; }
 .tiles.jewelry { grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); }
 .tile { background: var(--color-panel); border: 1px solid var(--color-hairline-dark); padding: 0.9rem; text-align: center; transition: border-color 0.25s; }
@@ -109,8 +110,9 @@ a { color: var(--color-gold-light); }
 .flow li::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--color-gold-dim); }
 .flow b { color: var(--color-ecru-text); display: block; font-size: 1rem; margin-bottom: 0.25rem; font-weight: 500; letter-spacing: 0.08em; }
 .care-box { max-width: 860px; margin: 0 auto; border: 1px solid var(--color-gold-dim); background: var(--color-ink-2); padding: 2.75rem 2.5rem; }
+.signature-title { text-align: center; font-size: 1.25rem; letter-spacing: 0.14em; color: var(--color-gold-light); font-weight: 500; margin: 4rem 0 1rem; }
 .care-box h3 { text-align: center; font-size: 1.25rem; letter-spacing: 0.14em; color: var(--color-gold-light); font-weight: 500; margin-bottom: 1.75rem; }
-.care-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 2.1rem; }
+.care-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 0 2.1rem; }
 .care-list li { padding: 0.8rem 0 0.8rem 1.25rem; border-top: 1px solid var(--color-hairline-dark); font-size: 0.875rem; color: var(--color-mute-dark); position: relative; }
 .care-list li::before { content: ""; position: absolute; left: 0; top: 1.5rem; width: 8px; height: 1px; background: var(--color-gold); }
 .care-list b { color: var(--color-ecru-text); font-weight: 500; display: block; }
@@ -196,6 +198,8 @@ a { color: var(--color-gold-light); }
 .tabs button small { display: block; font-family: var(--font-ui); font-size: 0.58rem; letter-spacing: 0.4em; color: #7d7668; margin-bottom: 2px; }
 .tabs button[aria-selected="true"] { background: var(--color-gold); color: var(--color-ink); font-weight: 600; }
 .tabs button[aria-selected="true"] small { color: #5c4c22; }
+@media (max-width: 400px) { .tabs button { letter-spacing: 0.03em; font-size: 0.82rem; padding: 0.8rem 0.25rem; } .tabs button small { letter-spacing: 0.12em; } }
 .panel-note { font-size: 0.8rem; color: var(--color-mute-dark); margin-bottom: 0.4rem; }
+.chips + .panel-note { margin-top: 0.9rem; }
 .after-note { border: 1px dashed var(--color-gold-dim); padding: 1.4rem 1.5rem; color: var(--color-mute-dark); font-size: 0.84rem; }
 .after-note b { color: var(--color-gold-light); font-weight: 500; }

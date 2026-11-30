@@ -10,6 +10,42 @@ export type Category = (typeof CATEGORIES)[number];
 export const PIERCE_PLACEMENTS = ["ear", "nose", "navel"] as const;
 export type PiercePlacement = (typeof PIERCE_PLACEMENTS)[number];
 
+/**
+  デザイン（オーナー決定 2026-11-30：アイテムの次に選ぶ）。fullOrder は今までどおりのフルオーダー。
+  aperture はシグネチャー（開いた輪・5アイテムすべて）。ほかはオリジナル案（A・B・D・E・F。Cは描き直し後に足す）
+*/
+export const DESIGNS = ["fullOrder", "aperture", "eastWest", "boldBand", "paveHuggie", "stepCut", "bar"] as const;
+export type Design = (typeof DESIGNS)[number];
+
+/** デザインごとに選べるアイテム */
+const DESIGN_CATEGORIES: Record<Design, readonly Category[]> = {
+  fullOrder: CATEGORIES,
+  aperture: CATEGORIES,
+  eastWest: ["ring"],
+  boldBand: ["ring"],
+  paveHuggie: ["pierce"],
+  stepCut: ["bracelet"],
+  bar: ["pendant"],
+};
+
+/** そのデザインが、このアイテム・ピアスの位置で選べるか（フルオーダー以外のピアスは耳だけ） */
+export function designAvailable(design: Design, category: Category, placement: PiercePlacement): boolean {
+  if (design === "fullOrder") return true;
+  if (category === "pierce" && placement !== "ear") return false;
+  return DESIGN_CATEGORIES[design].includes(category);
+}
+
+/** このアイテム・ピアスの位置で選べるデザイン（並びは DESIGNS の順） */
+export function designsFor(category: Category, placement: PiercePlacement): Design[] {
+  return DESIGNS.filter((d) => designAvailable(d, category, placement));
+}
+
+/** デザインを選んだときに合わせる地金（そのデザインの基本。選んだあとで変えられる） */
+export function baseMetalFor(design: Design): Metal | null {
+  if (design === "fullOrder") return null;
+  return design === "aperture" ? "k18Yellow" : "platinum";
+}
+
 export const STONE_KINDS = ["diamond", "pearl", "colorStone"] as const;
 export type StoneKind = (typeof STONE_KINDS)[number];
 
@@ -106,13 +142,15 @@ export const ATTIRES = [
 export type Attire = (typeof ATTIRES)[number];
 
 /** 保存データの版。項目の形を変えたら上げる（古いデータは読み込まずに初期値へ） */
-export const SIMULATOR_STATE_VERSION = 2 as const;
+export const SIMULATOR_STATE_VERSION = 3 as const;
 
 export interface SimulatorState {
   version: typeof SIMULATOR_STATE_VERSION;
   category: Category;
   /** カテゴリーがピアスのときだけ意味を持つ。他のカテゴリーでも値は保持して、戻ったときに復元する */
   piercePlacement: PiercePlacement;
+  /** 版3で追加。アイテム・位置で選べないものは持たない（fullOrder に戻す） */
+  design: Design;
   stone: StoneSelection;
   metal: Metal;
   fit: FitSelection;
@@ -135,6 +173,7 @@ export const DEFAULT_STATE: Omit<SimulatorState, "updatedAt"> = {
   version: SIMULATOR_STATE_VERSION,
   category: "ring",
   piercePlacement: "ear",
+  design: "fullOrder",
   stone: { kind: "diamond", shape: "round", size: "1.00" },
   metal: "platinum",
   fit: { ringSize: "unspecified", chainCm: "unspecified", braceletCm: "unspecified" },

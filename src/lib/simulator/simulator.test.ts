@@ -7,7 +7,7 @@ import { legalRows } from "@/lib/legal";
 import { LEGAL_ROWS } from "@/lib/i18n/types";
 import { createSpecId, issueSpec, SPEC_ID_PATTERN, specLines, specText } from "./spec";
 import { createInitialState, parseState } from "./storage";
-import { defaultStoneFor, shapesFor, type SimulatorState } from "./types";
+import { baseMetalFor, defaultStoneFor, designAvailable, designsFor, shapesFor, type SimulatorState } from "./types";
 
 const now = new Date("2026-11-14T10:00:00+09:00");
 
@@ -29,6 +29,56 @@ describe("保存データの読み込み", () => {
     expect(shapesFor("pearl")).toContain(defaultStoneFor("pearl").shape);
     expect(shapesFor("diamond")).toContain(defaultStoneFor("diamond").shape);
     expect(shapesFor("colorStone")).toContain(defaultStoneFor("colorStone").shape);
+  });
+});
+
+describe("デザイン（2026-11-30 追加）", () => {
+  it("版2の保存データ・発行済みの仕様書は、フルオーダーとして読み込める", () => {
+    const v2: Record<string, unknown> = { ...createInitialState(now), version: 2 };
+    delete v2.design;
+    const parsed = parseState(v2);
+    expect(parsed?.design).toBe("fullOrder");
+    expect(parsed?.version).toBe(3);
+  });
+
+  it("版3でデザインが無い・知らない値のデータは捨てる", () => {
+    const state = createInitialState(now);
+    const noDesign: Record<string, unknown> = { ...state };
+    delete noDesign.design;
+    expect(parseState(noDesign)).toBeNull();
+    expect(parseState({ ...state, design: "unknown" })).toBeNull();
+  });
+
+  it("アイテムと合わないデザインは、読み込むときにフルオーダーへ戻す", () => {
+    const state = createInitialState(now); // リング
+    expect(parseState({ ...state, design: "bar" })?.design).toBe("fullOrder");
+    expect(parseState({ ...state, design: "eastWest" })?.design).toBe("eastWest");
+  });
+
+  it("Aperture は5アイテムすべてで選べる。オリジナルはそのアイテムだけ、ピアスは耳だけ", () => {
+    expect(designsFor("ring", "ear")).toEqual(["fullOrder", "aperture", "eastWest", "boldBand"]);
+    expect(designsFor("pendant", "ear")).toEqual(["fullOrder", "aperture", "bar"]);
+    expect(designsFor("necklace", "ear")).toEqual(["fullOrder", "aperture"]);
+    expect(designsFor("pierce", "ear")).toEqual(["fullOrder", "aperture", "paveHuggie"]);
+    expect(designsFor("pierce", "nose")).toEqual(["fullOrder"]);
+    expect(designsFor("bracelet", "navel")).toEqual(["fullOrder", "aperture", "stepCut"]);
+    expect(designAvailable("aperture", "pierce", "navel")).toBe(false);
+  });
+
+  it("Aperture の基本の地金は K18 イエロー、オリジナルはプラチナ、フルオーダーは変えない", () => {
+    expect(baseMetalFor("aperture")).toBe("k18Yellow");
+    expect(baseMetalFor("boldBand")).toBe("platinum");
+    expect(baseMetalFor("fullOrder")).toBeNull();
+  });
+
+  it("仕様書にデザインが出る（全言語で名前がある）", () => {
+    for (const lang of LOCALES) {
+      const dict = getDictionary(lang);
+      const state: SimulatorState = { ...createInitialState(now), design: "aperture", metal: "k18Yellow" };
+      const lines = specLines(state, dict);
+      expect(lines).toContainEqual([dict.atelier.sections.design, dict.options.design.aperture]);
+      expect(dict.top.collection.signature.items).toHaveLength(6);
+    }
   });
 });
 

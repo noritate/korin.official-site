@@ -14,6 +14,8 @@ const SWATCHES: Record<"diamond" | "pearl" | "colorStone", string[]> = {
   colorStone: ["#2f57b0", "#d9779f", "#b3202f", "#18895a", "#6a54b3"],
 };
 const COLLECTION_IMAGES = ["col_solitaire", "col_pave_wide", "col_tennis", "col_pendant", "col_studs", "col_pave_narrow"] as const;
+// 辞書の collection.signature.items と同じ順
+const SIGNATURE_IMAGES = ["aperture_ring", "aperture_engraving", "aperture_pendant", "aperture_necklace", "aperture_pierce", "aperture_bracelet"] as const;
 
 function isExternal(href: string): boolean {
   return href.startsWith("http") || href.startsWith("mailto:");
@@ -198,9 +200,17 @@ export function HomePage({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             ))}
           </div>
           <p className="note">{t.collection.note}</p>
-          <p style={{ marginTop: "1.6rem" }}>
-            <Img src="/images/visual_silver.jpg" alt={t.collection.visualAlt} width={1920} height={1080} />
-          </p>
+          {/* シグネチャー「Aperture」（2026-11-30 オーナー決定で銀のロゴ画像から差し替え） */}
+          <h3 className="signature-title">{t.collection.signature.title}</h3>
+          <p className="lead">{t.collection.signature.body}</p>
+          <div className="tiles jewelry">
+            {t.collection.signature.items.map((item, i) => (
+              <div className="tile" key={item.title}>
+                <Img src={`/images/${SIGNATURE_IMAGES[i]}.jpg`} alt={item.alt} width={640} height={640} />
+                <b>{item.title}</b>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

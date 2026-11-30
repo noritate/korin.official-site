@@ -4,6 +4,7 @@ import type {
   Category,
   ColorStone,
   CutShape,
+  Design,
   Metal,
   PearlShape,
   PearlType,
@@ -69,6 +70,7 @@ export interface Dictionary {
     sections: {
       category: string;
       piercePlacement: string;
+      design: string;
       stoneKind: string;
       pearl: string;
       colorStone: string;
@@ -128,6 +130,7 @@ export interface Dictionary {
   options: {
     category: Record<Category, string>;
     piercePlacement: Record<PiercePlacement, string>;
+    design: Record<Design, string>;
     stoneKind: Record<StoneKind, string>;
     pearl: Record<PearlType, string>;
     colorStone: Record<ColorStone, string>;
@@ -163,7 +166,14 @@ export interface TopContent {
     methods: { title: string; body: string }[];
     note: string;
   };
-  collection: { title: string; lead: string; items: { title: string; body: string; alt: string }[]; note: string; visualAlt: string };
+  collection: {
+    title: string;
+    lead: string;
+    items: { title: string; body: string; alt: string }[];
+    note: string;
+    /** シグネチャー「Aperture」（作例の最後。画像6枚：リング・内側の刻印・ペンダント・ネックレス・ピアス・バングル） */
+    signature: { title: string; body: string; items: { title: string; alt: string }[] };
+  };
   shapes: { title: string; lead: string; note: string; altTemplate: string; items: Record<CutShape, string> };
   flow: { title: string; lead: string; steps: { title: string; body: string }[] };
   atelierBanner: { title: string; body: string; button: string };
@@ -183,7 +193,9 @@ export interface AtelierUi {
   labels: { size: string; ringSize: string; chainLength: string; braceletLength: string };
   steps: Record<"item" | "stone" | "metal" | "fit" | "wear", { title: string; hint: string }>;
   stonePanel: Record<StoneKind, string>;
-  sub: { cut: string; size: string; type: string; placement: string };
+  sub: { cut: string; size: string; type: string; placement: string; design: string };
+  /** デザインごとの短い説明（選んでいるものだけ出す） */
+  designNote: Record<Design, string>;
   metalNote: string;
   fitNone: string;
   /** 指定なし・相談して決める・リングサイズの表記（{n} に番号） */

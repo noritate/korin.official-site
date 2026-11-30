@@ -32,6 +32,7 @@ const zhCN: Dictionary = {
     sections: {
       category: "品类",
       piercePlacement: "穿孔位置",
+      design: "设计",
       stoneKind: "宝石",
       pearl: "珍珠种类",
       colorStone: "彩色宝石种类",
@@ -121,6 +122,7 @@ const zhCN: Dictionary = {
   options: {
     category: { ring: "戒指", pendant, necklace: "项链", pierce: "穿孔饰品", bracelet: "手链" },
     piercePlacement: { ear: "耳", nose: "鼻", navel: "肚脐" },
+    design: { fullOrder: "完全定制", aperture: "Aperture（品牌标志款）", eastWest: "横置款", boldBand: "宽版款", paveHuggie: "密镶贴耳圈", stepCut: "阶梯切工排钻", bar: "长条款" },
     stoneKind: { diamond: "实验室培育钻石", pearl: "珍珠", colorStone: "彩色宝石" },
     pearl: {
       akoya: "Akoya 珍珠",

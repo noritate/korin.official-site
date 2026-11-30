@@ -50,12 +50,13 @@ export function fitText(state: SimulatorState, dict: AtelierDict): [label: strin
   return [field === "chainCm" ? dict.atelierUi.labels.chainLength : dict.atelierUi.labels.braceletLength, `${value} cm`];
 }
 
-/** 仕様書の項目（ラベルと値）。ピアスのときだけ位置を、石の種類によって真珠・カラーストーンの種類を出し分け、指定なしの項目は出さない */
+/** 仕様書の項目（ラベルと値）。デザインは常に出す（フルオーダーも）。ピアスのときだけ位置を、石の種類によって真珠・カラーストーンの種類を出し分け、指定なしの項目は出さない */
 export function specLines(state: SimulatorState, dict: AtelierDict): [label: string, value: string][] {
   const { sections } = dict.atelier;
   const o = dict.options;
   const lines: [string, string][] = [[sections.category, o.category[state.category]]];
   if (state.category === "pierce") lines.push([sections.piercePlacement, o.piercePlacement[state.piercePlacement]]);
+  lines.push([sections.design, o.design[state.design]]);
   lines.push([sections.stoneKind, o.stoneKind[state.stone.kind]]);
   if (state.stone.kind === "pearl") lines.push([sections.pearl, o.pearl[state.stone.pearl]]);
   if (state.stone.kind === "colorStone") lines.push([sections.colorStone, o.colorStone[state.stone.colorStone]]);

@@ -30,9 +30,15 @@ import {
   RING_SIZES,
   SKIN_TONES,
   STONE_KINDS,
+  baseMetalFor,
   defaultStoneFor,
+  designAvailable,
+  designsFor,
   fitFieldFor,
+  type Category,
   type CutShape,
+  type Design,
+  type PiercePlacement,
   type FitSelection,
   type IssuedSpec,
   type SimulatorState,
@@ -40,12 +46,19 @@ import {
   type StoneSelection,
 } from "@/lib/simulator/types";
 
-const PREVIEW: Record<SimulatorState["category"], string> = {
-  ring: "col_solitaire",
-  pendant: "col_pendant",
-  necklace: "col_pendant",
-  pierce: "col_studs",
-  bracelet: "col_tennis",
+// プレビュー画像（石の種類×アイテム）。カラーストーンはピンクを基準に、色だけコードで変える
+const PREVIEW: Record<StoneKind, Record<SimulatorState["category"], string>> = {
+  diamond: { ring: "col_solitaire", pendant: "col_pendant", necklace: "diamond_necklace", pierce: "col_studs", bracelet: "col_tennis" },
+  pearl: { ring: "pearl_ring", pendant: "pearl_pendant", necklace: "pearl_necklace", pierce: "pearl_pierce", bracelet: "pearl_bracelet" },
+  colorStone: { ring: "colored_ring", pendant: "colored_pendant", necklace: "colored_necklace", pierce: "colored_pierce", bracelet: "colored_bracelet" },
+};
+// 基準の色相（ピンク）から、選んだ色へずらす量
+const COLOR_FILTER: Record<(typeof COLOR_STONES)[number], string> = {
+  pinkSapphire: "saturate(1.5)",
+  blueSapphire: "hue-rotate(-125deg) saturate(3.2) brightness(0.9)",
+  ruby: "hue-rotate(-2deg) saturate(4.5) brightness(0.7) contrast(1.15)",
+  emerald: "hue-rotate(-195deg) saturate(3.2) brightness(0.85)",
+  tanzanite: "hue-rotate(-72deg) saturate(3.4) brightness(0.85)",
 };
 const TAB_CAPTION: Record<StoneKind, string> = { diamond: "LABORATORY-GROWN", pearl: "PEARL", colorStone: "COLORED" };
 // 見本の色（平らな色）
@@ -72,6 +85,19 @@ const METAL_DOT: Record<(typeof METALS)[number], string> = {
   k14Pink: "#d29f8f",
   k14White: "#cfd1d5",
 };
+// デザインを選んだときのプレビュー。Aperture はアイテムごとに1枚、オリジナルは1枚（そのアイテム専用）
+const DESIGN_IMAGE: Record<Exclude<Design, "fullOrder" | "aperture">, string> = {
+  eastWest: "design_east_west",
+  boldBand: "design_bold_band",
+  paveHuggie: "design_pave_huggie",
+  stepCut: "design_step_cut",
+  bar: "design_bar",
+};
+function previewImage(state: SimulatorState): string {
+  if (state.design === "aperture") return `aperture_${state.category}`;
+  if (state.design !== "fullOrder") return DESIGN_IMAGE[state.design];
+  return PREVIEW[state.stone.kind][state.category];
+}
 const SHAPE_IMAGE = (shape: CutShape): string => `/images/shape_${shape === "elongatedCushion" ? "elongated_cushion" : shape}.jpg`;
 
 /** 内容が同じか（更新時刻は比べない） */
@@ -132,6 +158,15 @@ export function Atelier({ lang, dict }: { lang: Locale; dict: AtelierDict }) {
     if (kind !== state.stone.kind) setStone(stoneMemo.current[kind] ?? defaultStoneFor(kind));
   };
   const setFit = (patch: Partial<FitSelection>) => update({ fit: { ...state.fit, ...patch } });
+  // アイテム・ピアスの位置を変えて、選んでいたデザインが選べなくなったらフルオーダーに戻す
+  const setItem = (category: Category, piercePlacement: PiercePlacement) =>
+    update({
+      category,
+      piercePlacement,
+      design: designAvailable(state.design, category, piercePlacement) ? state.design : "fullOrder",
+    });
+  // デザインを選んだら、地金をそのデザインの基本に合わせる（下で変えられる）
+  const setDesign = (design: Design) => update({ design, metal: baseMetalFor(design) ?? state.metal });
 
   const stale = issued !== null && !sameContent(issued.state, state);
   const rows = specLines(state, dict);
@@ -167,7 +202,14 @@ export function Atelier({ lang, dict }: { lang: Locale; dict: AtelierDict }) {
     <div className="layout">
       <aside className="side">
         <div className="preview">
-          <Img src={`/images/${PREVIEW[state.category]}.jpg`} alt={o.category[state.category]} width={640} height={640} eager />
+          <Img
+            src={`/images/${previewImage(state)}.jpg`}
+            alt={`${o.category[state.category]}（${o.design[state.design]}）`}
+            width={640}
+            height={640}
+            eager
+            style={state.design === "fullOrder" && state.stone.kind === "colorStone" ? { filter: COLOR_FILTER[state.stone.colorStone] } : undefined}
+          />
           <p className="cap">{ui.previewCaption}</p>
         </div>
 
@@ -227,7 +269,7 @@ export function Atelier({ lang, dict }: { lang: Locale; dict: AtelierDict }) {
           </div>
           <div className="chips">
             {CATEGORIES.map((c) => (
-              <Chip key={c} on={state.category === c} onClick={() => update({ category: c })}>
+              <Chip key={c} on={state.category === c} onClick={() => setItem(c, state.piercePlacement)}>
                 {o.category[c]}
               </Chip>
             ))}
@@ -237,13 +279,22 @@ export function Atelier({ lang, dict }: { lang: Locale; dict: AtelierDict }) {
               <p className="sub-label">{ui.sub.placement}</p>
               <div className="chips">
                 {PIERCE_PLACEMENTS.map((p) => (
-                  <Chip key={p} on={state.piercePlacement === p} onClick={() => update({ piercePlacement: p })}>
+                  <Chip key={p} on={state.piercePlacement === p} onClick={() => setItem(state.category, p)}>
                     {o.piercePlacement[p]}
                   </Chip>
                 ))}
               </div>
             </>
           )}
+          <p className="sub-label">{ui.sub.design}</p>
+          <div className="chips">
+            {designsFor(state.category, state.piercePlacement).map((d) => (
+              <Chip key={d} on={state.design === d} onClick={() => setDesign(d)}>
+                {o.design[d]}
+              </Chip>
+            ))}
+          </div>
+          <p className="panel-note">{ui.designNote[state.design]}</p>
         </div>
 
         {/* 02 石 */}

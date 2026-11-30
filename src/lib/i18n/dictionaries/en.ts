@@ -33,6 +33,7 @@ const en: Dictionary = {
     sections: {
       category: "Piece",
       piercePlacement: "Piercing placement",
+      design: "Design",
       stoneKind: "Stone",
       pearl: "Pearl type",
       colorStone: "Colored gemstone",
@@ -122,6 +123,7 @@ const en: Dictionary = {
   options: {
     category: { ring: "Ring", pendant, necklace: "Necklace", pierce: "Piercing", bracelet: "Bracelet" },
     piercePlacement: { ear: "Ear", nose: "Nose", navel: "Navel" },
+    design: { fullOrder: "Fully bespoke", aperture: "Aperture (signature)", eastWest: "East-West", boldBand: "Bold Band", paveHuggie: "Pavé Huggie", stepCut: "Step-Cut Line", bar: "Bar" },
     stoneKind: { diamond: "Laboratory-grown diamond", pearl: "Pearl", colorStone: "Colored gemstone" },
     pearl: {
       akoya: "Akoya pearl",

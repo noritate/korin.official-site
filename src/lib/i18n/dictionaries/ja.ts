@@ -33,6 +33,7 @@ const ja: Dictionary = {
     sections: {
       category: "アイテム",
       piercePlacement: "ピアスの位置",
+      design: "デザイン",
       stoneKind: "石",
       pearl: "真珠の種類",
       colorStone: "カラーストーンの種類",
@@ -122,6 +123,7 @@ const ja: Dictionary = {
   options: {
     category: { ring: "リング", pendant, necklace: "ネックレス", pierce: "ピアス", bracelet: "ブレスレット" },
     piercePlacement: { ear: "耳", nose: "鼻", navel: "へそ" },
+    design: { fullOrder: "フルオーダー", aperture: "Aperture（シグネチャー）", eastWest: "イーストウエスト", boldBand: "ボールドバンド", paveHuggie: "パヴェ・ハギー", stepCut: "ステップカット・ライン", bar: "バー" },
     stoneKind: { diamond: "合成ダイヤモンド", pearl: "真珠", colorStone: "カラーストーン" },
     pearl: {
       akoya: "アコヤ真珠",

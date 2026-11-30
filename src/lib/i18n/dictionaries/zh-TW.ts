@@ -32,6 +32,7 @@ const zhTW: Dictionary = {
     sections: {
       category: "品項",
       piercePlacement: "穿孔位置",
+      design: "設計",
       stoneKind: "寶石",
       pearl: "珍珠種類",
       colorStone: "彩色寶石種類",
@@ -121,6 +122,7 @@ const zhTW: Dictionary = {
   options: {
     category: { ring: "戒指", pendant, necklace: "項鍊", pierce: "穿孔飾品", bracelet: "手鍊" },
     piercePlacement: { ear: "耳", nose: "鼻", navel: "肚臍" },
+    design: { fullOrder: "全客製", aperture: "Aperture（品牌標誌款）", eastWest: "橫置款", boldBand: "寬版款", paveHuggie: "密鑲貼耳圈", stepCut: "階梯切割排鑽", bar: "長條款" },
     stoneKind: { diamond: "實驗室培育鑽石", pearl: "珍珠", colorStone: "彩色寶石" },
     pearl: {
       akoya: "Akoya 珍珠",

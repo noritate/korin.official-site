@@ -13,7 +13,9 @@ import {
   COLOR_STONES,
   CUT_SHAPES,
   DEFAULT_STATE,
+  DESIGNS,
   DIAMOND_SIZES,
+  designAvailable,
   METALS,
   PEARL_SHAPES,
   PEARL_TYPES,
@@ -50,10 +52,18 @@ function parseStone(value: unknown): StoneSelection | null {
   return null;
 }
 
+/** 版2（デザインの項目が無い）はフルオーダーとして読む。版3は値を確かめる */
+function parseDesign(v: Record<string, unknown>): (typeof DESIGNS)[number] | null {
+  if (v.version === 2) return "fullOrder";
+  if (v.version === SIMULATOR_STATE_VERSION && isOneOf(DESIGNS, v.design)) return v.design;
+  return null;
+}
+
 /** 保存データを確かめて SimulatorState に戻す。1つでも合わなければ null */
 export function parseState(value: unknown): SimulatorState | null {
   if (!value || typeof value !== "object") return null;
   const v = value as Record<string, unknown>;
+  const design = parseDesign(v);
   const stone = parseStone(v.stone);
   const f = v.fit && typeof v.fit === "object" ? (v.fit as Record<string, unknown>) : null;
   const fit =
@@ -61,7 +71,7 @@ export function parseState(value: unknown): SimulatorState | null {
       ? { ringSize: f.ringSize, chainCm: f.chainCm, braceletCm: f.braceletCm }
       : null;
   if (
-    v.version !== SIMULATOR_STATE_VERSION ||
+    !design ||
     !stone ||
     !isOneOf(CATEGORIES, v.category) ||
     !isOneOf(PIERCE_PLACEMENTS, v.piercePlacement) ||
@@ -78,6 +88,8 @@ export function parseState(value: unknown): SimulatorState | null {
     version: SIMULATOR_STATE_VERSION,
     category: v.category,
     piercePlacement: v.piercePlacement,
+    // アイテムと合わないデザイン（手で書き換えられた等）はフルオーダーに戻す
+    design: designAvailable(design, v.category, v.piercePlacement) ? design : "fullOrder",
     stone,
     metal: v.metal,
     fit,

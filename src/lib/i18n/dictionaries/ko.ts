@@ -34,6 +34,7 @@ const ko: Dictionary = {
     sections: {
       category: "아이템",
       piercePlacement: "피어싱 위치",
+      design: "디자인",
       stoneKind: "보석",
       pearl: "진주 종류",
       colorStone: "컬러 스톤 종류",
@@ -123,6 +124,7 @@ const ko: Dictionary = {
   options: {
     category: { ring: "반지", pendant, necklace: "목걸이", pierce: "피어싱", bracelet: "팔찌" },
     piercePlacement: { ear: "귀", nose: "코", navel: "배꼽" },
+    design: { fullOrder: "풀오더", aperture: "Aperture(시그니처)", eastWest: "이스트웨스트", boldBand: "볼드 밴드", paveHuggie: "파베 허기", stepCut: "스텝컷 라인", bar: "바" },
     stoneKind: { diamond: "합성 다이아몬드", pearl: "진주", colorStone: "컬러 스톤" },
     pearl: {
       akoya: "아코야 진주",
