@@ -22,7 +22,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
+      # Google Fonts の取得がたまに失敗する（next/font）ので、少し待って最大3回まで作り直す（2026-11-30）
+      - run: npm run build || (sleep 30 && npm run build) || (sleep 60 && npm run build)
         env:
           NEXT_PUBLIC_BASE_PATH: /korin.official-site
       - uses: actions/upload-pages-artifact@v3
