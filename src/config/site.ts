@@ -31,7 +31,7 @@ export const SITE: SiteConfig = {
   url: "https://noritate.github.io/korin.official-site",
   email: "korin.jewelry@gmail.com",
   line: {
-    /** 友だち追加URL（オーナー確定 2026-11-14。QEQGMgv・VvPOVdyD は使わない） */
+    /** 友だち追加URL（正本 2026-11-17。zcNDd4I は404・QEQGMgv・teefqyC も使わない） */
     addFriendUrl: "https://lin.ee/VvPOVdyD",
     /** ベーシックID（@から始まる）。仕様書の本文を入れた状態でトークを開くのに使う */
     basicId: "@180jbmko",
